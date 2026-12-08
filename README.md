@@ -1,12 +1,13 @@
 # Grit expert skills
 
-Twenty-eight Claude skills that build a product on the
+Twenty-nine Claude skills that build a product on the
 [Grit framework](https://gritframework.dev): a router that reads your project
 and assigns the work, one expert per architecture, and specialists for
 resources, the admin panel, design, data, security, performance, deployment
-and review, plus one that reads what the work actually cost in tokens, one
-that writes up what was worth telling people about, and one that turns a
-feature that just shipped into a tutorial somebody new can follow.
+and review, plus one that states a behaviour's design as laws and enforces
+them against generated inputs, one that reads what the work actually cost in
+tokens, one that writes up what was worth telling people about, and one that
+turns a feature that just shipped into a tutorial somebody new can follow.
 
 Three things make them different from a prompt that describes Grit:
 
@@ -107,6 +108,7 @@ Or call an expert directly when you know who you want:
 | `grit-perf` | Pulse, k6, caching, the N+1, and measuring before changing |
 | `grit-deploy` | Docker, Dokploy, environment, migrations on deploy, CI, releases |
 | `grit-reviewer` | Reads the diff for the bugs this framework actually produces |
+| `grit-oracle` | States a behaviour as laws and enforces them over generated inputs, then closes the gaps |
 | `grit-feedback` | Files Grit issues and checks whether the fix shipped |
 | `grit-setup` | Installs and checks what the others depend on |
 | `grit-report` | Reads the run log and says whether the experts are paying for themselves |
@@ -241,6 +243,7 @@ file as `../grit-references/<name>.md` whichever way the pack was installed.
 | `motion.md` | `grit-ui-ux`. Web animation, timing, reduced motion |
 | `store-rejections.md` | `grit-mobile`. Pre-submission checklist, Apple and Play |
 | `wails-auto-update.md` | `grit-desktop`, `grit-deploy`. Desktop updates |
+| `oracle-laws-go.md` | `grit-oracle`. The oracle method ported to Go: rapid and gremlins |
 | `token-efficiency.md` | All of them. Spending context carefully |
 
 The five design and process references are distilled from
