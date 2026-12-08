@@ -151,18 +151,28 @@ it makes. Doing it the other way round means building screens twice.
 **A performance complaint**: `grit-perf` alone, first. It measures before
 anything is changed, and the measurement usually renames the task.
 
-**A confirmed bug, before the fix**: `grit-oracle`. It writes the law the
-bug breaks and a history that reaches it, red on the unchanged code, and
-then the fix is proved rather than asserted. This is the one route where
-order is the whole point: a fix that went in first cannot be shown to work,
-and the test written after it tends to be a test of the fix rather than of
-the promise.
+**A confirmed bug, before the fix**: `grit-oracle` **first**, then the expert
+who owns the code. It writes the law the bug breaks and a history that reaches
+it, red on the unchanged code, and hands it over. The order is the whole point:
+a fix that went in first cannot be shown to work, and a test written after one
+tends to be a test of the fix rather than of the promise.
 
 **Behaviour that keeps breaking, or that nobody can state the rules for**:
 `grit-oracle` too. It is the only expert here whose output outlives its own
 report, so prefer it over a second review of the same code. Not for a slow
 endpoint, a diff, or a screen: those are `grit-perf`, `grit-reviewer` and
 `grit-ui-ux`.
+
+**`grit-oracle` never fixes what it finds, and that is deliberate.** It owns
+the failing law and the verification; somebody else owns the edit. So a run of
+it produces work for you to route, in `.grit/oracle-findings.md`: a block per
+finding with an owner already named. Take each one to that owner, in severity
+order, and then **invoke `grit-oracle` again to confirm green**. Nobody else
+closes one of its findings, because nobody else has the law that proves it.
+
+A finding whose owner is `grit-feedback` is a framework bug: the fix belongs
+in Grit's template, not in this project's copy of the generated file, and
+patching the copy is undone by the next `grit update`.
 
 **A release**: `grit-deploy`, plus `grit-mobile` if there is a store build.
 

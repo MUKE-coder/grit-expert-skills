@@ -31,11 +31,13 @@ user level, or inside a project.
 | `flat-light-mobile.md` | `grit-mobile` | The complete mobile style, tokens up |
 | `store-rejections.md` | `grit-mobile` | Pre-submission checklist, Apple and Play |
 | `wails-auto-update.md` | `grit-desktop`, `grit-deploy` | Desktop updates through GitHub Releases |
-| `oracle-laws-go.md` | `grit-oracle` | The oracle method in Go: the five parts in rapid, the gap check in gremlins, the traps |
+| `oracle-method.md` | `grit-oracle` | The method: the vocabulary, and the sixteen requirements an oracle must meet |
+| `oracle-laws-go.md` | `grit-oracle` | The Go engine: the five parts in rapid, the gap check in gremlins, the traps |
+| `oracle-laws-ts.md` | `grit-oracle` | The TypeScript engine: installing @tanstack/oracles and what it enforces for you |
 
 Nine of these are distilled from posts at https://jb.desishub.com/blog:
 everything above except `craft-standard.md`, `git-workflow.md`,
-`grit-invariants.md`, `oracle-laws-go.md` and `working-agreement.md`. When a post changes, the
+`grit-invariants.md`, `working-agreement.md` and the three `oracle-*.md`. When a post changes, the
 reference here needs regenerating: it is a summary, not a mirror, and
 nothing detects the drift.
 
@@ -44,11 +46,12 @@ nothing detects the drift.
 script, and is pointed at rather than summarised, because a second copy of
 an API goes stale and a second copy of a judgement does not.
 
-`oracle-laws-go.md` is the opposite case, and it says so in its own first
-lines. The oracle method belongs to `@tanstack/oracles`, whose five skills
-ship inside the npm package, so the TypeScript half is pointed at and never
-copied. Its Go half does not exist upstream, so that file is a port rather
-than a summary: when upstream ports the toolkit to Go, the port is what
-should be deleted, not updated.
+The three `oracle-*.md` files are the opposite case, and each says so in its
+own first lines. The method belongs to `@tanstack/oracles`, MIT, and its five
+skills ship inside the npm package, so `oracle-laws-ts.md` stays thin and
+points at the installed copy. `oracle-method.md` and `oracle-laws-go.md` are a
+**port**, not a summary, because no Go toolkit exists upstream: the requirement
+ids are upstream's so citations interoperate, and when upstream ports the
+toolkit to Go, both files should be deleted rather than updated.
 
 If you arrived here looking for instructions, you want `grit-build`.

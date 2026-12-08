@@ -3,11 +3,16 @@
 `grit-oracle` reads this. It is the port of the oracle method to the Go half of
 a Grit project, which is where most of the behaviour worth a law lives.
 
-The method is not ours. It is `@tanstack/oracles`, whose own README says
-porting the toolkit to other languages is a priority but has not happened yet.
-So for TypeScript you read the upstream skills out of `node_modules` and follow
-them. For Go there is nothing to point at, and this is the port: the same five
-parts, the same rules, expressed in two Go tools.
+The method itself is in `oracle-method.md`: the vocabulary and the sixteen
+requirements, with the `ORC-NNN` ids to cite. Read that first. This file is the
+engine: the same five parts and the same requirements, expressed in two Go
+tools. Upstream's own README says porting the toolkit to other languages is a
+priority but has not happened, so everything here is ours to maintain until it
+does.
+
+**You do not edit production from here.** An oracle goes red on unchanged code,
+the finding is logged, and the expert who owns that code makes the fix. Then
+you rerun for green. `grit-oracle` has the handover table.
 
 | Tool | Does | Licence |
 |---|---|---|
@@ -341,23 +346,33 @@ has to survive a missing key rather than an empty array.
 
 ## The checklist
 
-Before you say an oracle is done:
+Before you say an oracle is done. The `ORC` ids are the requirements in
+`oracle-method.md`, and six of them are enforced by the TypeScript API and by
+nothing at all in Go, so they are the ones to read twice:
 
 - [ ] The law block reads as prose, and a reader could predict one observation
-      of each law without reading production.
+      of each law without reading production. (`ORC-003`)
 - [ ] Every law quotes its authority at `file:line`, or records the developer's
-      decision with their name, GitHub login and the date.
+      decision with their name, GitHub login and the date. (`ORC-001`)
 - [ ] No law restates the code. A model of it would catch nothing.
 - [ ] The model is pure, imports no production code, and is not a second copy
-      of the algorithm.
+      of the algorithm. (`ORC-002`, and nothing in Go enforces it)
 - [ ] The driver observes only data, and observes what a caller sees.
+      (`ORC-005`)
 - [ ] The check is the `""` action, and it is the only place a violation is
-      reported.
-- [ ] Every state a law needs is counted, and the run says so if one was never
-      reached.
+      reported. (`ORC-003`)
+- [ ] Every state a law needs is counted, outside `rapid.Check`, and the run
+      says so if one was never reached. (`ORC-015`, enforced upstream, yours
+      here)
 - [ ] At least one calibration, and it fails when the check is correct.
+      (`ORC-006`)
+- [ ] No ordinary unit test in the oracle file, and no fixed expected answer.
+      (`ORC-016`, and `go test` will happily run one)
+- [ ] If the oracle drives SQLite and the claim is about Postgres, that premise
+      is named, with a Postgres witness or a stated limit. (`ORC-014`)
 - [ ] The gap check has run on the owned package, and every `LIVED` is closed,
       a design question, or named as another oracle's.
 - [ ] A bug found became a failing law on unchanged code **before** production
-      changed, and both runs are in the report.
+      changed, and both runs are in the finding block.
 - [ ] The `.fail` file for a real bug is committed.
+- [ ] The finding is in `.grit/oracle-findings.md` with an owner and a status.

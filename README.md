@@ -108,7 +108,7 @@ Or call an expert directly when you know who you want:
 | `grit-perf` | Pulse, k6, caching, the N+1, and measuring before changing |
 | `grit-deploy` | Docker, Dokploy, environment, migrations on deploy, CI, releases |
 | `grit-reviewer` | Reads the diff for the bugs this framework actually produces |
-| `grit-oracle` | States a behaviour as laws and enforces them over generated inputs, then closes the gaps |
+| `grit-oracle` | Catches bugs with laws over generated inputs, logs each one and hands it to whoever fixes it |
 | `grit-feedback` | Files Grit issues and checks whether the fix shipped |
 | `grit-setup` | Installs and checks what the others depend on |
 | `grit-report` | Reads the run log and says whether the experts are paying for themselves |
@@ -243,7 +243,9 @@ file as `../grit-references/<name>.md` whichever way the pack was installed.
 | `motion.md` | `grit-ui-ux`. Web animation, timing, reduced motion |
 | `store-rejections.md` | `grit-mobile`. Pre-submission checklist, Apple and Play |
 | `wails-auto-update.md` | `grit-desktop`, `grit-deploy`. Desktop updates |
-| `oracle-laws-go.md` | `grit-oracle`. The oracle method ported to Go: rapid and gremlins |
+| `oracle-method.md` | `grit-oracle`. The vocabulary and the sixteen requirements |
+| `oracle-laws-go.md` | `grit-oracle`. The Go engine: rapid and gremlins |
+| `oracle-laws-ts.md` | `grit-oracle`. The TypeScript engine, installed in the project |
 | `token-efficiency.md` | All of them. Spending context carefully |
 
 The five design and process references are distilled from
