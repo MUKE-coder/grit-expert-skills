@@ -177,3 +177,18 @@ file it is written in. Then route:
 The last row is the one that matters. If the answer is "it looks clean", there
 is no direction yet: clean is the absence of decisions, not the presence of
 them.
+## When you are overruled, write it down
+
+Four moments are worth six lines in the project's `.grit/design-journal.md`:
+they changed what you built, they sent a reference, they stated a rule
+outright, or nothing in any skill covered the case and you had to decide.
+
+**Write it while the reason they gave is still fresh.** That reason is what
+decides, later, whether this was the client's taste or a rule these skills are
+missing, and it is the first part of the exchange that is forgotten.
+
+The format and the three tests that separate the two are in
+`../grit-references/design-journal.md`. `grit-ui-learn` reads the journal at a
+milestone and proposes upstream what generalises. Nothing else improves these
+skills: a correction that is not written down is one the next project makes
+again.

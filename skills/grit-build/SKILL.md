@@ -104,7 +104,8 @@ what an earlier one wrote.
    is not obvious; otherwise go straight to the one that owns it:
    `grit-ui-taste` to decide how the project looks, which runs once and
    before the rest, then `grit-ui-landing`, `grit-ui-dashboard` or
-   `grit-ui-auth`.
+   `grit-ui-auth`. When a surface is signed off, `grit-ui-learn` reads what
+   the project corrected and proposes upstream what generalises.
 7. `grit-reviewer` reads the diff.
 
 **A new project from nothing**

@@ -1,6 +1,6 @@
 # Grit expert skills
 
-Thirty-three Claude skills that build a product on the
+Thirty-four Claude skills that build a product on the
 [Grit framework](https://gritframework.dev): a router that reads your project
 and assigns the work, one expert per architecture, and specialists for
 resources, the admin panel, design, data, security, performance, deployment
@@ -108,6 +108,7 @@ Or call an expert directly when you know who you want:
 | `grit-ui-landing` | Landing pages, heroes, pricing, product shots, and the tells that read as generic |
 | `grit-ui-dashboard` | The signed-in dashboard: tiles, panels, tables, charts, and the states everybody skips |
 | `grit-ui-auth` | Sign-in, sign-up, reset, 2FA, organisation setup, and the error copy that is the craft |
+| `grit-ui-learn` | Turns what a project taught the UI skills into pull requests and issues upstream |
 | `grit-security` | Auth, authorization, Sentinel, Scout, API keys, the route table |
 | `grit-perf` | Pulse, k6, caching, the N+1, and measuring before changing |
 | `grit-deploy` | Docker, Dokploy, environment, migrations on deploy, CI, releases |
@@ -143,6 +144,7 @@ grit-ui-taste  how should this look, it looks generic, set up the design system
 grit-ui-landing  a landing page, the hero, pricing, a product shot
 grit-ui-dashboard  the dashboard, stat tiles, a data table, a chart
 grit-ui-auth   the login page, sign up, forgot password, organisation setup
+grit-ui-learn  what did we learn, file it upstream, after a surface ships
 grit-reviewer  read the diff
 ```
 
@@ -248,6 +250,8 @@ file as `../grit-references/<name>.md` whichever way the pack was installed.
 | `git-workflow.md` | The repository from the first command, the commit prefixes, what never goes in |
 | `anti-slop-audit.md` | `grit-ui-ux`. The design standard, A to K, with a score |
 | `ui-skill-registry.md` | The UI family. The index to 178 installed design skills: job on the left, skill on the right |
+| `design-journal.md` | The UI family, `grit-ui-learn`. How a correction on a real project becomes a rule, and the three tests that stop it becoming noise |
+| `taste-library.md` | `grit-ui-taste`, `grit-ui-learn`. What projects have taught these skills where the answer is a judgement rather than a rule |
 | `flat-light-mobile.md` | `grit-mobile`. The complete mobile style, tokens up |
 | `motion.md` | `grit-ui-ux`. Web animation, timing, reduced motion |
 | `store-rejections.md` | `grit-mobile`. Pre-submission checklist, Apple and Play |

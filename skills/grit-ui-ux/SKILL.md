@@ -174,3 +174,18 @@ what you will fix and what is blocked.
 **Do not start fixing until the report is approved.** The score before and
 after is the point: it turns "it looks better" into a number somebody can
 disagree with.
+## When you are overruled, write it down
+
+Four moments are worth six lines in the project's `.grit/design-journal.md`:
+they changed what you built, they sent a reference, they stated a rule
+outright, or nothing in any skill covered the case and you had to decide.
+
+**Write it while the reason they gave is still fresh.** That reason is what
+decides, later, whether this was the client's taste or a rule these skills are
+missing, and it is the first part of the exchange that is forgotten.
+
+The format and the three tests that separate the two are in
+`../grit-references/design-journal.md`. `grit-ui-learn` reads the journal at a
+milestone and proposes upstream what generalises. Nothing else improves these
+skills: a correction that is not written down is one the next project makes
+again.

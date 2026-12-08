@@ -29,6 +29,8 @@ user level, or inside a project.
 | `premium-details.md` | `grit-ui-dashboard`, `grit-ui-auth` | The finish: button states, which loading pattern, comboboxes, slow networks, layout stability |
 | `motion.md` | `grit-ui-landing`, `grit-ui-dashboard` | Web animation, timing, reduced motion |
 | `ui-skill-registry.md` | the UI family | The index to 178 installed design skills: the job on the left, the skill to invoke on the right, 87 brand systems as a lookup |
+| `design-journal.md` | the UI family, `grit-ui-learn` | How a correction on a real project becomes a rule, and the three tests that stop it becoming noise |
+| `taste-library.md` | `grit-ui-taste`, `grit-ui-learn` | What projects have taught these skills, where the answer is a judgement rather than a rule |
 | `flat-light-mobile.md` | `grit-mobile` | The complete mobile style, tokens up |
 | `store-rejections.md` | `grit-mobile` | Pre-submission checklist, Apple and Play |
 | `wails-auto-update.md` | `grit-desktop`, `grit-deploy` | Desktop updates through GitHub Releases |
