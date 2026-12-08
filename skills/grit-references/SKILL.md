@@ -22,12 +22,13 @@ user level, or inside a project.
 | `grit-invariants.md` | all | The parts of Grit that do not change between releases |
 | `token-efficiency.md` | all | Spending context carefully |
 | `git-workflow.md` | all | Committing and pushing every finished piece of work, from the first command |
-| `craft-standard.md` | `grit-ui-ux` | The ceiling: spacing rhythm, nested radii, optical alignment, the four second test |
-| `landing-page.md` | `grit-ui-ux` | The marketing page: sections ordered by the visitor's questions, the foundation, the nav, the motion system |
-| `product-demos.md` | `grit-ui-ux` | Multi-step demos: beats, cause before effect, framing, the word budget, the loop |
-| `anti-slop-audit.md` | `grit-ui-ux` | The design standard, A to K, with a score |
-| `premium-details.md` | `grit-ui-ux` | The finish: button states, which loading pattern, comboboxes, slow networks, layout stability |
-| `motion.md` | `grit-ui-ux` | Web animation, timing, reduced motion |
+| `craft-standard.md` | the UI family | The ceiling: spacing rhythm, nested radii, optical alignment, the four second test |
+| `landing-page.md` | `grit-ui-landing` | The marketing page: sections ordered by the visitor's questions, the foundation, the nav, the motion system |
+| `product-demos.md` | `grit-ui-landing` | Multi-step demos: beats, cause before effect, framing, the word budget, the loop |
+| `anti-slop-audit.md` | the UI family | The design standard, A to K, with a score |
+| `premium-details.md` | `grit-ui-dashboard`, `grit-ui-auth` | The finish: button states, which loading pattern, comboboxes, slow networks, layout stability |
+| `motion.md` | `grit-ui-landing`, `grit-ui-dashboard` | Web animation, timing, reduced motion |
+| `ui-skill-registry.md` | the UI family | The index to 178 installed design skills: the job on the left, the skill to invoke on the right, 87 brand systems as a lookup |
 | `flat-light-mobile.md` | `grit-mobile` | The complete mobile style, tokens up |
 | `store-rejections.md` | `grit-mobile` | Pre-submission checklist, Apple and Play |
 | `wails-auto-update.md` | `grit-desktop`, `grit-deploy` | Desktop updates through GitHub Releases |

@@ -99,8 +99,12 @@ what an earlier one wrote.
 4. The tier expert (`grit-triple`, `grit-double`, `grit-single`) wires the
    frontends. `grit-desktop` and `grit-mobile` after, if those surfaces exist.
 5. `grit-admin` for the admin screens, widgets and the resource definition.
-6. `grit-ui-ux` for anything a customer sees. Not the admin, which has its own
-   design system already.
+6. The UI family for anything a customer sees. Not the admin, which has its
+   own design system already. `grit-ui-ux` is the front door when the surface
+   is not obvious; otherwise go straight to the one that owns it:
+   `grit-ui-taste` to decide how the project looks, which runs once and
+   before the rest, then `grit-ui-landing`, `grit-ui-dashboard` or
+   `grit-ui-auth`.
 7. `grit-reviewer` reads the diff.
 
 **A new project from nothing**
@@ -138,7 +142,7 @@ what an earlier one wrote.
    piece of work. It measures that first and says so.
 2. Then the normal routing, on a project that is current.
 
-**A design pass**: `grit-ui-ux` does the work, then `grit-design-review`
+**A design pass**: the UI family does the work, then `grit-design-review`
 measures it against DESIGN.md, then `grit-reviewer` reads the diff. The
 measurement is not optional: the landing page accumulated 36 type styles
 and 28 contrast failures one reasonable decision at a time, and every one

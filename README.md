@@ -1,6 +1,6 @@
 # Grit expert skills
 
-Twenty-nine Claude skills that build a product on the
+Thirty-three Claude skills that build a product on the
 [Grit framework](https://gritframework.dev): a router that reads your project
 and assigns the work, one expert per architecture, and specialists for
 resources, the admin panel, design, data, security, performance, deployment
@@ -103,7 +103,11 @@ Or call an expert directly when you know who you want:
 | `grit-mobile` | Expo, offline field use, uploads, and store review |
 | `grit-offline` | The offline engine: mirror, outbox, sync, identifiers, what never queues |
 | `grit-admin` | Resource definitions, tables, forms, widgets, the system pages |
-| `grit-ui-ux` | Customer-facing design, research first, held to the anti-slop standard |
+| `grit-ui-ux` | The front door for anything a customer sees: diagnoses, then routes to the surface that owns it |
+| `grit-ui-taste` | Decides and locks how a project looks, once, before any surface is built |
+| `grit-ui-landing` | Landing pages, heroes, pricing, product shots, and the tells that read as generic |
+| `grit-ui-dashboard` | The signed-in dashboard: tiles, panels, tables, charts, and the states everybody skips |
+| `grit-ui-auth` | Sign-in, sign-up, reset, 2FA, organisation setup, and the error copy that is the craft |
 | `grit-security` | Auth, authorization, Sentinel, Scout, API keys, the route table |
 | `grit-perf` | Pulse, k6, caching, the N+1, and measuring before changing |
 | `grit-deploy` | Docker, Dokploy, environment, migrations on deploy, CI, releases |
@@ -134,7 +138,11 @@ grit-resource  generate
 grit-data      migrations, indexes, seeders
 <arch expert>  wire the frontends
 grit-admin     the admin screens
-grit-ui-ux     anything a customer sees
+grit-ui-ux     anything a customer sees, when the surface is not obvious
+grit-ui-taste  how should this look, it looks generic, set up the design system
+grit-ui-landing  a landing page, the hero, pricing, a product shot
+grit-ui-dashboard  the dashboard, stat tiles, a data table, a chart
+grit-ui-auth   the login page, sign up, forgot password, organisation setup
 grit-reviewer  read the diff
 ```
 
@@ -239,6 +247,7 @@ file as `../grit-references/<name>.md` whichever way the pack was installed.
 | `grit-invariants.md` | All of them. The parts of Grit that do not change |
 | `git-workflow.md` | The repository from the first command, the commit prefixes, what never goes in |
 | `anti-slop-audit.md` | `grit-ui-ux`. The design standard, A to K, with a score |
+| `ui-skill-registry.md` | The UI family. The index to 178 installed design skills: job on the left, skill on the right |
 | `flat-light-mobile.md` | `grit-mobile`. The complete mobile style, tokens up |
 | `motion.md` | `grit-ui-ux`. Web animation, timing, reduced motion |
 | `store-rejections.md` | `grit-mobile`. Pre-submission checklist, Apple and Play |
