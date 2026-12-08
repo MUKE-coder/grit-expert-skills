@@ -223,9 +223,9 @@ Three levels, and **choosing the right one is the decision that matters**:
 
 | Level | Write it when |
 |---|---|
-| `screens` (default in a SaaS) | The screen is list-shaped and nobody will redesign it: invoices, documents, team members, API keys |
-| `headless` | This is the product's own surface. You get `lib/portal/<resource>.ts` and the hooks, and no JSX to delete first |
-| `off` | The hook alone, which is what every project got before v3.584.0 |
+| `--portal screens` (the default in a SaaS) | The screen is list-shaped and nobody will redesign it: invoices, documents, team members, API keys |
+| `--portal headless` | This is the product's own surface. You get `lib/portal/<resource>.ts` and the hooks, and no JSX to delete first |
+| `--portal off` | The hook alone, which is what every project got before v3.584.0 |
 
 The rule of thumb: **the furniture is the same in every SaaS and the product
 is not.** Somebody building a note-taking app wants generated billing, team
