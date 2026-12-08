@@ -253,8 +253,13 @@ a history that enters it. More random runs is a slower way of being lucky.
 Green is not done. Run the gap check on the code the oracle owns:
 
 ```sh
-gremlins unleash --test-selection ./internal/outbox/
+gremlins unleash ./internal/outbox/
 ```
+
+Check `gremlins unleash --help` on the build you actually have before using a
+flag from its README. `--test-selection`, which the README advertises, is
+absent from the `dev` build that `go install @latest` produces, and a flag the
+binary does not know is a hard error rather than a warning.
 
 Its verdicts, and what each one means for you:
 
@@ -294,8 +299,24 @@ which suppresses nothing, and Gremlins warns rather than failing.
 once per mutant, so the cost is the package's test time multiplied by the
 mutant count. In this framework `internal/scaffold` alone takes minutes for one
 run, which makes a whole-module sweep hours of nothing. Point it at the package
-the oracle owns, use `--test-selection` so only the tests that reach a mutant
-run, and use `--diff` to limit a run to what a change touched.
+the oracle owns, and use `--diff` to limit a run to what a change touched.
+
+**A directory is not narrow enough, and narrowing it is the part that goes
+wrong.** `internal/generate` produces 5704 mutants while an oracle over the
+naming owns 28 of them, so the scope has to come down to the files the laws
+cover. Gremlins has no "only these files" flag, only `-E` to exclude, and
+**`-E` silently ignores any regexp containing a character class**: a run with
+`-E '[a-z]+_factory\.go'` reported all 5704 mutants as though the exclusion had
+been accepted. Plain substrings work. Generate one `-E` per file you do not
+own, then **confirm the mutant count with `--dry-run` before you trust a
+verdict**, because a scope that quietly failed produces a plausible-looking
+report about code the oracle never claimed.
+
+**Do not edit the repository while a run is gathering coverage.** Gremlins
+compares the module before and after the test run, and an edit of yours looks
+like a test writing into the module, so it drops to one mutant at a time and
+the run takes twenty minutes instead of two. Launch it, then work somewhere
+else until it finishes.
 
 A `.gremlins.yaml` at the module root holds the settings, with `--config` to
 override it. Keep the mutator list and the excluded files there rather than in

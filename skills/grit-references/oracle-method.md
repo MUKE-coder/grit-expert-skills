@@ -303,6 +303,37 @@ and the evidence. You never decide that a mutant is invalid.
 
 ---
 
+## Two red runs that are not bugs
+
+ORC-001 and ORC-002 each have a failure mode that presents as a production bug
+and is not. Both happened on this method's first use in this repository, and
+both cost more than the bug they were chasing.
+
+**The law is stated at a level where it cannot hold.** The first law was "for
+every pair of distinct resource names, their plurals differ", owned by the
+generator's name builder. It was red, the pluralizer was fixed, and it stayed
+red, because `calf` and `calve` have one plural in English and no code change
+can give them two. The law was unsatisfiable, which means it was never a law.
+
+The test for this before you write it: name the thing that would have to be
+true of the world, not of the code. If the world does not supply it, the law
+belongs one level up, on whatever is allowed to refuse. The plural law moved
+onto the generator's refusal, where it holds, and the impossible version was
+written down as a limit and a test of its own, so nobody states it again.
+
+**The model is wrong, not production.** On a red run the model is the first
+suspect, not the second. The plural oracle's first failure was
+`"Aacalfve" after "Aacalf" was allowed`, which reads as a missed collision. It
+was not: the model built its colliding pair by appending `ve` to a `-ves` stem,
+giving `calfve`, which shares a plural with nothing. Production was right to
+allow it.
+
+A model that constructs an input is making a claim about the domain, and that
+claim is as likely to be wrong as the code. Before reporting a finding, derive
+the smallest failing case by hand and check that it really is an instance of
+the class the law describes. ORC-002 keeps the model from copying production;
+it does not make the model correct.
+
 ## Choosing a model
 
 Use the first style that can state the law.
