@@ -115,6 +115,15 @@ rule gets rewritten to fix a mistake the rule already prevented.
 Name them. If you cannot name a second project where this correction would
 also have applied, it is this client's preference and it stays in the journal.
 
+**One exception, and only one: a correction in Grit's own templates passes
+this test by construction.** The scaffold is not a project, it is every
+project, so a fault in a generated file is a fault in all of them at once and
+there is no second one to name. Say that explicitly when you use it, and name
+the template file as the evidence, because the exception is easy to claim and
+hard to notice being claimed wrongly. It does not cover a correction made to
+one generated project's own code after it was generated: that is a project,
+and it needs a second one like anything else.
+
 ### 3. Invert it. Is the opposite ever right?
 
 This is the test that decides what kind of change to propose, and it is the

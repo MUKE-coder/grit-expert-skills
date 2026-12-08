@@ -123,6 +123,30 @@ of sign-up once, and the symptom was reported four separate times as "sign-up
 routes to the dashboard instead of signup", which is what a reader says when
 the real cause is three layers down.
 
+## An outage is not a sign-out
+
+The guard on the signed-in area has two failures to tell apart, and they look
+identical from inside one `if`.
+
+**Signed out** is a 401: the session is gone, and the sign-in page is where
+they should be. **Unreachable** is a 500, a timeout or a dropped connection:
+the session is fine and the server is not. Sending the second case to sign in
+is wrong twice over. They cannot sign in, because the API that would answer is
+the one that is down. And the edge gate still holds their session marker, so
+it sends them back, and the two gates volley between `/login` and
+`/dashboard` until somebody closes the tab.
+
+Grit's `useMe` encodes the distinction already: it returns `null` for a 401
+and throws for everything else. Only `null` redirects. An error says the
+server cannot be reached, keeps them where they are, and offers a retry that
+recovers in place.
+
+The same split applies one layer down, on every signed-in screen: a request
+that failed is not a fact about the account. A dashboard with no error branch
+renders "Email: Not confirmed" and "Profile: Unfinished", which are two false
+statements presented as facts, each with a link inviting somebody to go and
+fix something that was never broken.
+
 ## Two traps that will cost you an afternoon
 
 **A stale browser bricks the next project.** A previous project on

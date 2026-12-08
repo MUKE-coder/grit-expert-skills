@@ -104,6 +104,13 @@ real dimensions. An action gets a busy button. When a filter changes, fade the
 previous results to 60% rather than emptying the screen, so the page does not
 jump and then jump back.
 
+**A skeleton mirrors the shape, not only the height.** Right dimensions and
+an empty inside is not a skeleton, it is a blank card, and beside three
+filled tiles it reads as one that failed rather than one that is loading.
+Give it the bars the real thing has: the label, the icon's square, the
+figure, the hint. The test is whether somebody reviewing the page mistakes
+it for a bug, and an empty rectangle passes that test for the wrong reason.
+
 **Error, with a way out.** Which request failed, in words, and a retry. A
 dashboard tile that fails silently reads as a zero, and a zero is a fact.
 
