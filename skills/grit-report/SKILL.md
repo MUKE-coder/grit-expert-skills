@@ -71,11 +71,12 @@ the difference is the whole finding.
 Plus `unknown`, for a row that did not parse, which is never quietly counted as
 any of the others.
 
-**Only `passed` counts as delivered.** The others never change the
-denominator: a run blocked on a credential nobody has is not an expert failing,
-and folding it into a success rate makes the rate meaningless in both
-directions. Report delivered as `passed / total` and then say what the rest
-were.
+**Only `passed` counts as delivered, and the denominator is every run.** The
+other four earn nothing and they do not shrink the total either, because
+dropping the awkward rows is how a rate gets talked up. So delivered is
+`passed / total`, and then say what the rest were: a run blocked on a
+credential nobody has is not an expert failing, and calling it one is as
+dishonest as hiding it.
 
 The one that matters is `inconclusive`. An expert that wrote the code, could
 not run the build, and reported `done` has done something materially different

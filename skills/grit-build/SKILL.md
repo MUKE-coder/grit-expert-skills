@@ -277,6 +277,14 @@ file and `phases.md` and says whether this way of working is actually paying
 for itself on this project. If it is not, that is worth knowing in phase two
 rather than phase six.
 
+`grit-report` reads how the experts worked. `grit-bench` reads the artefact
+instead: it restarts the app on an empty database and probes it, which is the
+only way to tell a feature that works from one that was reported working. Most
+phases do not need it, because the experts' own verification covers them. Reach
+for it when the question is whether an agent can build a thing at all, when two
+ways of prompting the same build are being compared, or when a feature was
+marked done twice and came back both times.
+
 ## The repository, from the first command
 
 `grit new` does not initialise a repository, so you do, before anything is

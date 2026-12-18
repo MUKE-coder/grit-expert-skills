@@ -1,6 +1,6 @@
 # Grit expert skills
 
-Thirty-four Claude skills that build a product on the
+Thirty-five Claude skills that build a product on the
 [Grit framework](https://gritframework.dev): a router that reads your project
 and assigns the work, one expert per architecture, and specialists for
 resources, the admin panel, design, data, security, performance, deployment
@@ -117,6 +117,7 @@ Or call an expert directly when you know who you want:
 | `grit-feedback` | Files Grit issues and checks whether the fix shipped |
 | `grit-setup` | Installs and checks what the others depend on |
 | `grit-report` | Reads the run log and says whether the experts are paying for themselves |
+| `grit-bench` | Scores what an agent built by running the app and probing it, never by asking it |
 | `grit-tokens` | What the project has spent, where it went, and who the big spender is |
 | `grit-spend` | The spend dashboard: one HTML page, by task, by expert, by tool |
 | `grit-advocate` | Files what is worth sharing as a story, with the draft and the channel |
@@ -150,14 +151,35 @@ grit-reviewer  read the diff
 
 ## Measuring whether this is working
 
-The router appends one row per expert run to `.grit/run-log.md`: which expert,
-the task, how many files it changed, **the verification command it actually
-ran**, how many questions it asked, how many issues it filed, and whether the
-work turned out to be its own.
+Every expert appends one row per run to `.grit/run-log.md`: which expert, the
+task, how many files it changed, **the verification command it actually ran**,
+how many questions it asked, how many issues it filed, and how the run ended.
+Not `done`, which hides the difference between verified and unverified, but one
+of `passed`, `failed`, `blocked`, `inconclusive` or `handed back`. Only
+`passed` counts as delivered, and the rest do not shrink the total either,
+because dropping the awkward rows is how a rate gets talked up.
 
 `/grit-report` reads that, plus `.grit/feedback.md` and `phases.md`, and
-reports six things: route accuracy, verification rate, question load and
-repeat questions, framework friction, rework, and throughput.
+reports how the runs ended, route accuracy, verification rate, question load
+and repeat questions, framework friction, rework, and throughput:
+
+```bash
+python3 .claude/skills/grit-report/scripts/run_report.py --project .
+```
+
+It reads the transcripts beside the log, so the two halves are reported against
+each other: an expert that writes `verified` in the log and ran no command
+appears as both. A markdown table read by an agent is read charitably, which is
+why the numbers come from a script rather than from an eye.
+
+`/grit-bench` answers the other question, which is whether the thing that was
+built actually works. It restarts the app on an empty database and probes it
+from outside, because an agent's own account of its work is the least reliable
+input available and it is the one every informal benchmark uses. Five outcomes,
+checks that cite the requirement they prove, and three controls that qualify
+the checks before any score is believed: the reference app passes everything,
+one seeded bug at a time fails only its declared checks, and an empty project
+fails every scored check.
 
 What it cost is a separate question, and `/grit-tokens` answers it from Claude
 Code's own transcripts rather than from an estimate: billable tokens, cache
