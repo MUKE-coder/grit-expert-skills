@@ -70,6 +70,10 @@ npx skills add https://github.com/vercel-labs/agent-browser --skill agent-browse
 npx skills add https://github.com/ihlamury/design-skills --skill dribbble-ui-skills
 npx skills add https://github.com/lakr233/dribblecli --skill dribbble-reference-harvester
 
+# Turning one chosen reference into measured code rather than adjectives.
+# Needs Node 18+ and any Chromium; it runs without them and marks what it read by eye.
+npx skills add https://github.com/ibelick/skills --skill extract-taste
+
 # The picture of the product on a marketing page, built rather than faked
 npx skills add https://github.com/benjitaylor/skills --skill stageshow
 ```

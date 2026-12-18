@@ -3,7 +3,7 @@ name: grit-ui-ux
 description: >-
   The front door for every customer-facing surface: diagnoses whether the
   problem is structure, behaviour or surface, then routes to the specialist
-  that owns it and to the right one of 178 installed design skills. Use for
+  that owns it and to the right one of 179 installed design skills. Use for
   "design this page", "make it look better", "it looks generic", "add
   animation", "a design review", or any screen a customer sees, when it is not
   already obvious whether it is a landing page, a dashboard or an auth screen.
@@ -81,18 +81,19 @@ If the work spans two surfaces, do the taste step once and then each surface
 in turn. Do not design a landing page and a dashboard in one pass: they have
 opposite goals, and the card that sells on one is noise on the other.
 
-## The 178 skills, and how not to drown in them
+## The 179 skills, and how not to drown in them
 
 `../grit-references/ui-skill-registry.md` is the index: job on the left, skill
 to invoke on the right, including 87 brand design systems as a lookup.
 
-Three are worth knowing by name without opening it:
+Four are worth knowing by name without opening it:
 
 | Skill | For |
 |---|---|
 | `design-taste-frontend` | Building a marketing page to a stated bar, with a finish gate that renders it in a real browser at four widths. The strongest thing installed |
 | `better-interface` | One ranked report across accessibility, layout, writing, typography, colour, polish and motion |
 | `emil-design-eng` | The invisible details of a component: press states, popover origin, tooltip timing, drag |
+| `extract-taste` | Turning one reference into measured code: its palette by real share, its type scale with tracking, its elements with their states, as a live canvas in `taste/`. Reach for it when the brief is "in the style of X". **`grit-ui-taste` owns how it is used here**, including the rule that its `--taste-*` values are read and retyped, never imported |
 
 Do not reinvent what is installed, and do not read the registry end to end.
 Look up the row, invoke the skill, come back.

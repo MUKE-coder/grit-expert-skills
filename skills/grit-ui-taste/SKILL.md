@@ -83,6 +83,75 @@ it. The app is the reference; the page is the pitch.
 <https://benji.org/stageshow> is the five ways a faux product shot fails.
 Read it when judging one.
 
+### From a reference to real numbers: `extract-taste`
+
+Looking at a reference tells you what you like. It does not tell you the
+tracking value, and a direction written from looking is prose: "clean, a bit
+technical, generous spacing". `grit-design-review` cannot measure a page
+against that, and the next skill cannot build from it.
+
+`extract-taste` closes that gap. Point it at the one or two references that
+won and it rebuilds their taste as **real, measured, live code**: a canvas at
+`taste/<slug>/index.html` with the palette by actual share of the page, a
+specimen per font family, every type style at its real size with its weight and
+tracking, the source's signature moment rebuilt, and its elements with their
+real states.
+
+```bash
+# any source: a URL, an image, a video, a PDF, a photo of an object
+# it names its own measuring command, M, inside the skill
+```
+
+It needs Node 18+ and any Chromium. Without them it still runs and marks what
+it read by eye, which is honest but worth less: the whole point is numbers you
+did not guess.
+
+**Six of the nine decisions below arrive measured** when you do this: the
+accent and its hover, the neutral ramp, the font families and their real
+weights, the type scale, the radius scale and the spacing rhythm. What it
+cannot decide for you is the three that are about *this* product rather than
+the reference: light or dark and whether both ship, density, and shadow
+policy. A reference has one density because it had one job. Yours may not be
+that job.
+
+#### The rule that matters: the canvas is an instrument, not a token source
+
+The canvas writes its values as `--taste-ground`, `--taste-ink`,
+`--taste-accent` and so on, named by role so a builder can lift them in one go.
+**Do not lift them into a Grit project.**
+
+A Grit app already has token systems, and more than one: the admin has its own,
+`apps/web` uses a different family (`bg-bg-secondary`, `text-text-secondary`),
+and the docs site a third. Pasting `--taste-*` beside them creates a second
+system, which is the exact failure this skill exists to prevent, described at
+the top of this file: twelve screens that are each fine and share nothing.
+
+So the canvas is where you **read** the numbers. `DESIGN.md` and the project's
+own `brand.css` are where they **live**, under the project's existing token
+names. A value moves across by being retyped into the right name, never by
+being imported. If the project needs a token that does not exist, add it to the
+token source first and reference it, the same rule as everywhere else.
+
+#### Housekeeping
+
+- **`taste/` sits at the repo root**, outside `apps/`. It is a design artefact,
+  not application code, so it does not belong in the folder structure the
+  framework owns.
+- **`source.*` is somebody else's work.** The skill keeps one copy of the
+  reference for comparison and writes a `.gitignore` beside it. Leave both
+  alone, and remove it before sharing the canvas.
+- **It offers to add a pointer line to `CLAUDE.md` or `AGENTS.md`.** In a Grit
+  repo that is **`AGENTS.md`**: `CLAUDE.md` is gitignored here, so a line added
+  there reaches nobody but you.
+- It writes original content only: new copy in the source's voice, an invented
+  product name, pictures drawn in CSS or SVG. That matches the rule in
+  `../grit-references/anti-slop-audit.md` about never faking a brand asset, and
+  it means a canvas is safe to commit where a folder of their screenshots is
+  not.
+
+A canvas that has been refined already has a `v1.html`; leave that one to
+`refine-taste` rather than rewriting it in place.
+
 ## What you decide
 
 Nine things, and each one gets a value, not a range. "Somewhere around 8 or

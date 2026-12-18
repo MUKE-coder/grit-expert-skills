@@ -311,7 +311,7 @@ file as `../grit-references/<name>.md` whichever way the pack was installed.
 | `grit-invariants.md` | All of them. The parts of Grit that do not change |
 | `git-workflow.md` | The repository from the first command, the commit prefixes, what never goes in |
 | `anti-slop-audit.md` | `grit-ui-ux`. The design standard, A to K, with a score |
-| `ui-skill-registry.md` | The UI family. The index to 178 installed design skills: job on the left, skill on the right |
+| `ui-skill-registry.md` | The UI family. The index to 179 installed design skills: job on the left, skill on the right |
 | `design-journal.md` | The UI family, `grit-ui-learn`. How a correction on a real project becomes a rule, and the three tests that stop it becoming noise |
 | `taste-library.md` | `grit-ui-taste`, `grit-ui-learn`. What projects have taught these skills where the answer is a judgement rather than a rule |
 | `flat-light-mobile.md` | `grit-mobile`. The complete mobile style, tokens up |

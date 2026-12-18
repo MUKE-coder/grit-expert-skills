@@ -1,6 +1,6 @@
 # The UI skill registry
 
-178 design skills are installed on this machine. This file is the index, so no
+179 design skills are installed on this machine. This file is the index, so no
 Grit skill has to carry their content and no agent has to guess a name.
 
 **Read it as a lookup, not as reading.** Find the row for the job in front of
@@ -37,6 +37,7 @@ surprises you in an unrelated repo.
 | The job | Skill |
 |---|---|
 | Pick a direction: styles, palettes, font pairings, product patterns | `ui-ux-pro-max` |
+| Turn one chosen reference into measured code: palette, fonts, type scale, elements, as a live canvas | `extract-taste`, and read the token rule in `grit-ui-taste` |
 | Build the page to a taste standard and have it checked | `design-taste-frontend` |
 | Reach for a classic, high-end visual register | `high-end-visual-design` |
 | Aesthetic direction when the job is deciding how it should feel | `frontend-design` |
