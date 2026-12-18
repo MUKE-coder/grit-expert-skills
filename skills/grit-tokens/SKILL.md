@@ -162,3 +162,17 @@ Say these rather than letting someone discover them.
 `.grit/token-usage.json` is a cache, and it contains your project's path and
 usage history. Add `.grit/token-usage.json` to `.gitignore`. If it is lost,
 nothing breaks: the next run reads everything again.
+
+## What you learned
+
+If this run taught something, append six lines to `.grit/lessons.md` before you
+finish: `expert`, `did`, `wanted`, `why`, `kind`, `where`. The five moments
+that deserve an entry, the five kinds, and the three tests a lesson must pass
+before anybody proposes it as a rule are in
+`../grit-references/lessons.md`. A lesson about taste or a visual default goes
+to `.grit/design-journal.md` instead, where `grit-ui-learn` reads it.
+
+Write it when it happens, not at the end: the reason is the most valuable part
+of the entry and the first thing forgotten. **Most runs teach nothing, and
+writing nothing is the correct output.** An entry for every run is noise, and
+noise is read as nothing.

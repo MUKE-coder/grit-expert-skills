@@ -144,3 +144,17 @@ reason.
 - **Do not read a task's label as a judgement.** A dear task is not a wasted
   one; the page says what was spent, not whether it was worth it. That
   question is `grit-report`'s, and it reads the run log, not this.
+
+## What you learned
+
+If this run taught something, append six lines to `.grit/lessons.md` before you
+finish: `expert`, `did`, `wanted`, `why`, `kind`, `where`. The five moments
+that deserve an entry, the five kinds, and the three tests a lesson must pass
+before anybody proposes it as a rule are in
+`../grit-references/lessons.md`. A lesson about taste or a visual default goes
+to `.grit/design-journal.md` instead, where `grit-ui-learn` reads it.
+
+Write it when it happens, not at the end: the reason is the most valuable part
+of the entry and the first thing forgotten. **Most runs teach nothing, and
+writing nothing is the correct output.** An entry for every run is noise, and
+noise is read as nothing.

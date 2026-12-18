@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "grit-expert",
-      "description": "Thirty-five skills that build a product on the Grit framework: a router that assigns the work, one expert per architecture, specialists for resources, plugins, blueprints, admin, data, security, performance, deployment and review, a UI family that splits taste, landing pages, dashboards and auth screens into one expert each, an oracle expert that states a behaviour's design as laws and enforces them, a benchmark that scores what an agent built by probing the running app, and a teacher that writes the tutorial for what just shipped.",
+      "description": "Thirty-six skills that build a product on the Grit framework: a router that assigns the work, one expert per architecture, specialists for resources, plugins, blueprints, admin, data, security, performance, deployment and review, a UI family that splits taste, landing pages, dashboards and auth screens into one expert each, an oracle expert that states a behaviour's design as laws and enforces them, a benchmark that scores what an agent built by probing the running app, a synthesis step that turns what a project taught them into proposals on the pack itself, and a teacher that writes the tutorial for what just shipped.",
       "source": "./",
       "category": "development",
       "homepage": "https://github.com/MUKE-coder/grit-expert-skills"

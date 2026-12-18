@@ -28,6 +28,11 @@ MARKET = ROOT / ".claude-plugin" / "marketplace.json"
 # anybody invokes. It says so in its own description.
 NOT_A_SKILL = {"grit-references"}
 
+# Every expert writes what a run taught it into .grit/lessons.md, because a pack
+# that cannot learn ends every project with the rules it started with. Only the
+# two synthesisers are exempt: a skill that reads a journal must not write to it.
+NO_LESSONS = {"grit-learn", "grit-ui-learn"}
+
 # Every expert appends its own row to .grit/run-log.md, because most runs have
 # no router and a log only grit-build writes is a log of the orchestrated
 # minority. These six are exempt: they either are the record, or they read it.
@@ -73,6 +78,16 @@ def main() -> None:
             problems.append(
                 f"{name} never tells itself to write a run-log row, so every "
                 f"run of it is invisible to grit-report"
+            )
+
+    for name in on_disk:
+        if name in NO_LESSONS:
+            continue
+        text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+        if "## What you learned" not in text:
+            problems.append(
+                f"{name} never tells itself to write a lesson, so it cannot "
+                f"improve and neither can the rule it got wrong"
             )
 
     readme = README.read_text(encoding="utf-8")

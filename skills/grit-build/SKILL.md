@@ -277,6 +277,15 @@ file and `phases.md` and says whether this way of working is actually paying
 for itself on this project. If it is not, that is worth knowing in phase two
 rather than phase six.
 
+At the end of a project, or when the same correction has been made twice, run
+`grit-learn`. Every expert writes what a run taught it into `.grit/lessons.md`;
+that skill reads the journal, runs the three tests in
+`../grit-references/lessons.md`, and files the few that survive as proposals on
+the pack. The rejections are the point: a project that produces twenty
+proposals produced none, because nobody can tell which three were real. Without
+this step the experts end every project with the rules they started with,
+having been told the same thing wrong three times.
+
 `grit-report` reads how the experts worked. `grit-bench` reads the artefact
 instead: it restarts the app on an empty database and probes it, which is the
 only way to tell a feature that works from one that was reported working. Most
@@ -392,3 +401,17 @@ Kept as they are made, with the date, so nobody relitigates them.
 ## Open questions
 - Things nobody has answered yet. An expert may add to this.
 ```
+
+## What you learned
+
+If this run taught something, append six lines to `.grit/lessons.md` before you
+finish: `expert`, `did`, `wanted`, `why`, `kind`, `where`. The five moments
+that deserve an entry, the five kinds, and the three tests a lesson must pass
+before anybody proposes it as a rule are in
+`../grit-references/lessons.md`. A lesson about taste or a visual default goes
+to `.grit/design-journal.md` instead, where `grit-ui-learn` reads it.
+
+Write it when it happens, not at the end: the reason is the most valuable part
+of the entry and the first thing forgotten. **Most runs teach nothing, and
+writing nothing is the correct output.** An entry for every run is noise, and
+noise is read as nothing.

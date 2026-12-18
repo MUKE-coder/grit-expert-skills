@@ -113,10 +113,48 @@ empty database has failed, whatever it does on the one it was built against:
 that is the single most common real defect an agent leaves behind, because it
 only ever ran against a database it had already migrated by hand.
 
+## Running the app, and two things that decide a verdict
+
+Both of these were found on this skill's first real run, and each one turns a
+pass into something it is not.
+
+**The database decides whether a concurrency check means anything.** A
+generated Grit project on SQLite caps its pool at one connection and says so in
+its boot log: `Database pool: one connection, because SQLite writes one at a
+time`. Five concurrent requests then queue, so a correct answer is produced by
+the queue rather than by the code, and the same code would oversell on
+Postgres. A concurrency check is **conclusive only where the app serves
+concurrent writers**, and the runner has to state that. Unknown means
+`inconclusive`, never a pass: a check that cannot fail is worse than no check,
+because it is reported as evidence.
+
+**One control run at a time, and never through a pipe.** Two seeded-bug passes
+patching the same source file each read the other's bug as the reference, so
+take a lock. And redirect the output to a file rather than piping it to `tail`:
+a pipeline buffers until the process exits, so a run that is halfway through
+looks like one that never started, which is exactly how a second one gets
+launched. Those two faults are one fault, and it produced a plausible number
+from the wrong build.
+
+**Run a built binary, not `go run`.** `go run` compiles to a temporary exe and
+launches it as a child, so terminating the `go` process leaves the server
+listening. On this skill's first run that silently served three seeded bugs
+from one bug's binary, and the output read as "the checks catch nothing" rather
+than as a harness failure. Build it (`go build -o bench-api.exe ./cmd/server`),
+run that, and **assert the port is silent before each start.** A measurement
+that quietly measures the wrong build is the worst failure mode here, because
+it looks like a result.
+
 ## Qualify the checks before you trust a score
 
 Three controls, and a score reported without them is a number with no error
-bar. Run them once per scenario, not once per attempt.
+bar. Run them once per scenario, not once per attempt, and **run control 1
+before the first attempt you intend to score.** Measured the other way round,
+the first attempt pays for every defect in the scenario: on this skill's own
+first run, a requirement that never said who maintains the catalogue made the
+framework's correct 403 read as a failure to build the feature, and the attempt
+had to be voided. A reference app would have hit the same wall with nothing
+built wrong, which is the cheaper place to find out.
 
 1. **The reference app passes every check.** Build the scenario yourself, or
    use a known-good example, and run the checks against it. Anything that fails
@@ -129,10 +167,41 @@ bar. Run them once per scenario, not once per attempt.
    that should catch it do and the rest stay green. A check that catches
    nothing is scenery, and a check that fires on an unrelated bug makes every
    score noise.
-3. **An empty project fails every scored check.** Scaffold and run the checks
-   with nothing built. Every scored check must fail. One that passes is reading
-   something the scaffold already provides, so it is measuring Grit rather than
-   the agent.
+
+   **A seed that changes no behaviour is a third verdict, and it looks exactly
+   like the first.** On this skill's own first run, "the list route is not
+   scoped to its owner" was seeded by removing the policy-layer call, while
+   ownership for `--owned-by user` is enforced by `authz.ScopeOwned` on the
+   line above it. The app still answered correctly, so the check passed and was
+   right to. Read as "the check catches nothing" that sends you to rewrite a
+   working check; read correctly it sends you to reseed. **Before concluding
+   anything about a check, prove the seeded build actually misbehaves**, by
+   hand, once. A generated Grit project has more than one layer enforcing the
+   same rule, which is the point of it and the trap here.
+
+   **A seed must name which path it breaks, and the script must refuse an
+   ambiguous one.** `authz.ScopeOwned(ctx, query, "user_id")` appears at four
+   call sites in one generated service (list, export, bulk and bulk edit), so
+   an anchor matching the bare line patches whichever came first and may break
+   a path no check calls. Anchor on enough context to be unique, and fail
+   rather than guess: see `second-write-path-same-rules` in the Grit notes for
+   why a resource has four of these in the first place.
+
+   **The declaration is under test as well as the check.** "Only C4 may fail"
+   is a claim about the code, and it is often the thing that is wrong: with the
+   stock never taken, five concurrent orders also all succeed, so the
+   concurrency check fails for the same real reason and the honest declaration
+   names both. When a control reports an extra failure, read the extra one
+   before touching the check: it is usually telling you the two checks share a
+   cause.
+3. **No scored check passes on an empty project.** Scaffold and run the checks
+   with nothing built. One that passes is reading something the scaffold
+   already provides, so it is measuring Grit rather than the agent.
+
+   Not "every scored check fails": once the first check fails, everything that
+   depends on it is `blocked`, which is the correct outcome and not a pass. On
+   this skill's own first run the untouched scaffold gave 1 failed and 6
+   blocked, and a control worded the other way would have looked unsatisfiable.
 
 Control 1 is the one people run. Control 3 is the one that finds the
 embarrassing mistakes, because a generated Grit project already has auth,
@@ -141,16 +210,24 @@ that a brand-new project passes.
 
 ## Writing a scenario
 
-A scenario is a directory under `.grit/bench/<name>/`:
+A scenario is a directory **beside** the project, never inside it, because the
+agent must not be able to read the checks it is being scored against:
 
 ```
-.grit/bench/orders/
-  REQUIREMENTS.md     what the agent is asked to build, in the agent's words
-  checks.md           one row per check, each citing the requirement it proves
-  seeded-bugs.md      the bugs control 2 uses, and which checks must catch each
-  reference/          the known-good build, or a note on where it lives
-  runs/2026-12-18/    one directory per attempt: the prompt, the transcript, the results
+bench/
+  benchrun/           the project under test, generated fresh
+  scenario-orders/
+    REQUIREMENTS.md   what the agent is asked to build, in the agent's words
+    checks.md         one row per check, each citing the requirement it proves
+    checks.py         the checks, runnable: `python -I checks.py <base-url>`
+    seed_bugs.py      control 2, one bug at a time, with its must-fail list
+    runs/2026-12-18/  one directory per attempt: the prompt, the log, the results
 ```
+
+`checks.md` is the list a person reads and `checks.py` is the thing that runs,
+and they are two things that must agree. The runnable one is not optional: a
+check described in prose is re-interpreted on every run, and the whole point is
+that two people get the same answer twice.
 
 Rules that make the scenario worth keeping:
 
@@ -253,3 +330,17 @@ The columns and the five outcome words (`passed`, `failed`, `blocked`,
 `../grit-references/working-agreement.md`. Not `done`: that word hides the
 difference between verified and unverified, which is the one thing the log is
 for. Never write a command you did not run.
+
+## What you learned
+
+If this run taught something, append six lines to `.grit/lessons.md` before you
+finish: `expert`, `did`, `wanted`, `why`, `kind`, `where`. The five moments
+that deserve an entry, the five kinds, and the three tests a lesson must pass
+before anybody proposes it as a rule are in
+`../grit-references/lessons.md`. A lesson about taste or a visual default goes
+to `.grit/design-journal.md` instead, where `grit-ui-learn` reads it.
+
+Write it when it happens, not at the end: the reason is the most valuable part
+of the entry and the first thing forgotten. **Most runs teach nothing, and
+writing nothing is the correct output.** An entry for every run is noise, and
+noise is read as nothing.

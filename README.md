@@ -1,6 +1,6 @@
 # Grit expert skills
 
-Thirty-five Claude skills that build a product on the
+Thirty-six Claude skills that build a product on the
 [Grit framework](https://gritframework.dev): a router that reads your project
 and assigns the work, one expert per architecture, and specialists for
 resources, the admin panel, design, data, security, performance, deployment
@@ -118,6 +118,7 @@ Or call an expert directly when you know who you want:
 | `grit-setup` | Installs and checks what the others depend on |
 | `grit-report` | Reads the run log and says whether the experts are paying for themselves |
 | `grit-bench` | Scores what an agent built by running the app and probing it, never by asking it |
+| `grit-learn` | Turns what a project taught the experts into proposals on this pack, and rejects the rest |
 | `grit-tokens` | What the project has spent, where it went, and who the big spender is |
 | `grit-spend` | The spend dashboard: one HTML page, by task, by expert, by tool |
 | `grit-advocate` | Files what is worth sharing as a story, with the draft and the channel |
@@ -211,6 +212,45 @@ whichever skill or subagent was running at the time, both read from the
 transcript. Only `grit-tokens` reads transcripts; `grit-spend` draws what it
 recorded, so the two cannot report different totals. The money column is list
 price, which on a subscription plan is not a bill.
+
+## How the skills improve
+
+A pack that cannot learn ends every project with the rules it started with,
+having been told the same thing wrong three times by three different people.
+
+Every expert writes what a run taught it into `.grit/lessons.md`: six lines,
+written when it happens, because the reason is the most valuable part and the
+first thing forgotten. Five moments earn an entry, and the fifth is the one
+nobody notices: **a check you wrote caught something your own skill never
+mentions**. Nobody corrected you there, the measurement did.
+
+`/grit-learn` reads the journal at a milestone and runs three tests before
+anything is proposed:
+
+1. **Which of three things is it?** A correction of a default, a gap nothing
+   covered, or a rule that was already right and was not followed. The third
+   files nothing, and most entries are the third once you open the skill and
+   actually read it.
+2. **Name the other projects.** Not "would this generalise": name them. One
+   client saying one thing once is their preference until it happens again.
+3. **Invert it.** Never right inverted is a rule. Sometimes right is a
+   default. Often right is a taste.
+
+Then it files what survives as a pull request on this pack, one change with
+one piece of evidence. **The rejections are the point.** Twenty proposals from
+one project means the tests were skipped, and a reviewer who cannot tell which
+three were real is right to reject all twenty.
+
+Two rules keep the loop honest. **A skill never edits itself**: an agent
+rewriting its own instructions on the strength of one run is how a pack of
+careful rules becomes a pile of overfitted ones, and the thing that would
+catch it is the instruction that got rewritten. And **a proposal that claims
+to fix something measurable carries the before and after**, from `/grit-report`
+or `/grit-bench`; a lesson that came from a benchmark failure leaves a check
+behind, so the next run proves it stayed fixed rather than proving nothing.
+
+The mechanism is `skills/grit-references/lessons.md`, and
+`scripts/check-roster.py` fails if any expert stops carrying it.
 
 ## Telling people about it
 

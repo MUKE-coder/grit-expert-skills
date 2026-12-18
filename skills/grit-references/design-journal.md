@@ -95,52 +95,27 @@ first project is the evidence.
 
 ## The three tests
 
-Run all three before proposing anything. They are in this order because the
-first one is the cheapest and rejects the most.
+**One copy, and it is in `lessons.md`**, because the tests are not design
+specific: every expert in the pack runs the same three. Read them there. In
+short, and only as a reminder of what you are going to read: which of the
+three things it is (a correction, a gap, or a rule that was already right),
+can you name the other projects, and what happens when you invert it.
 
-### 1. Did it correct a default, or fill a gap, or was it yours?
+What they look like on a design decision specifically:
 
-- The skill said do X and they wanted Y: a **correction**. The strongest
-  candidate there is, because the rule is not merely missing, it is wrong.
-- The skill said nothing: a **gap**. Worth proposing, but as "the skill is
-  silent on N" rather than "the skill is wrong about N".
-- The skill said Y and you did X: **yours**. Not a proposal. The rule already
-  says the right thing and the failure was in following it. File nothing.
-
-That third case is the one that gets misread, and misreading it is how a
-rule gets rewritten to fix a mistake the rule already prevented.
-
-### 2. Would it have been right on the last three projects?
-
-Name them. If you cannot name a second project where this correction would
-also have applied, it is this client's preference and it stays in the journal.
-
-**One exception, and only one: a correction in Grit's own templates passes
-this test by construction.** The scaffold is not a project, it is every
-project, so a fault in a generated file is a fault in all of them at once and
-there is no second one to name. Say that explicitly when you use it, and name
-the template file as the evidence, because the exception is easy to claim and
-hard to notice being claimed wrongly. It does not cover a correction made to
-one generated project's own code after it was generated: that is a project,
-and it needs a second one like anything else.
-
-### 3. Invert it. Is the opposite ever right?
-
-This is the test that decides what kind of change to propose, and it is the
-one that keeps the rules from becoming a style guide nobody can follow.
-
-- **Never right inverted** → a **rule**. "Never put an em dash in rendered
-  copy." "A failed request is not a fact about the account." Propose it as a
-  rule in the owning skill.
-- **Sometimes right inverted** → a **default**. "A 4px base unit" is right
-  most of the time and 8px is right sometimes. Propose it as a default to
-  offer, in `grit-ui-taste`'s nine decisions or in the scaffold, never as a
-  rule that forbids the alternative.
-- **Often right inverted** → a **taste**. It belongs in the taste library as
-  one option among several, with the context it suits.
-
-A rule that should have been a default is worse than no rule, because the
-next project fights it.
+- **Correction beats gap.** "The skill said a dashed empty-state box and they
+  wanted a sentence plus the action" is stronger evidence than "no skill said
+  anything about empty states", because the rule is not merely missing, it is
+  wrong.
+- **The inversion decides the shape, and most design findings are defaults.**
+  Never right inverted is a rule ("never an em dash in rendered copy", "a
+  failed request is not a fact about the account"). Sometimes right inverted
+  is a default: a 4px base unit is right most of the time and 8px is right
+  sometimes, so it belongs in `grit-ui-taste`'s nine decisions rather than in
+  a rule that forbids the alternative. Often right inverted is a taste, and it
+  belongs in `taste-library.md` as one option with the context it suits.
+- **A rule that should have been a default is worse than no rule**, because
+  the next project fights it.
 
 ---
 

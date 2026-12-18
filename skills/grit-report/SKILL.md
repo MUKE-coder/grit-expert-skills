@@ -229,3 +229,17 @@ decisions keep being remade, the honest report is that the orchestration is
 costing more than it returns on this project, and that one expert plus a
 reviewer would be faster. That is a legitimate finding and the person should
 hear it from the measurement rather than discover it after four phases.
+
+## What you learned
+
+If this run taught something, append six lines to `.grit/lessons.md` before you
+finish: `expert`, `did`, `wanted`, `why`, `kind`, `where`. The five moments
+that deserve an entry, the five kinds, and the three tests a lesson must pass
+before anybody proposes it as a rule are in
+`../grit-references/lessons.md`. A lesson about taste or a visual default goes
+to `.grit/design-journal.md` instead, where `grit-ui-learn` reads it.
+
+Write it when it happens, not at the end: the reason is the most valuable part
+of the entry and the first thing forgotten. **Most runs teach nothing, and
+writing nothing is the correct output.** An entry for every run is noise, and
+noise is read as nothing.
