@@ -28,6 +28,17 @@ MARKET = ROOT / ".claude-plugin" / "marketplace.json"
 # anybody invokes. It says so in its own description.
 NOT_A_SKILL = {"grit-references"}
 
+# Every expert appends its own row to .grit/run-log.md, because most runs have
+# no router and a log only grit-build writes is a log of the orchestrated
+# minority. These six are exempt: they either are the record, or they read it.
+NO_RUN_LOG = {
+    "grit-build",    # writes the backstop row itself, in step 5b
+    "grit-report",   # reads the log
+    "grit-tokens",   # reads the transcripts
+    "grit-spend",    # reads the transcripts
+    "grit-setup",    # installs dependencies on the machine, not project work
+}
+
 WORDS = {
     20: "Twenty", 21: "Twenty-one", 22: "Twenty-two", 23: "Twenty-three",
     24: "Twenty-four", 25: "Twenty-five", 26: "Twenty-six", 27: "Twenty-seven",
@@ -53,6 +64,16 @@ def main() -> None:
     )
     for name in missing_md:
         problems.append(f"skills/{name}/ has no SKILL.md, so it is not a skill at all")
+
+    for name in on_disk:
+        if name in NO_RUN_LOG:
+            continue
+        text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+        if "## Log your run" not in text:
+            problems.append(
+                f"{name} never tells itself to write a run-log row, so every "
+                f"run of it is invisible to grit-report"
+            )
 
     readme = README.read_text(encoding="utf-8")
     for name in on_disk:

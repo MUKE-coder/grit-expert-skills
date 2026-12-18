@@ -200,22 +200,27 @@ previous expert produced. They cannot see each other's work.
 
 ## Step 5b: log each run, in one line
 
-After every expert returns, append a row to `.grit/run-log.md`, creating the
-file with the header if it is not there. This is the only record of what
-actually happened: you are the only thing that sees every invocation, so if you
-skip it nobody can tell later whether this way of working is paying for
-itself.
+Every expert now writes its own row to `.grit/run-log.md`, because most runs
+have no router at all: somebody invoked one expert directly, and a log only you
+write is a log of the orchestrated minority. Section 9 of
+`../grit-references/working-agreement.md` tells them to.
+
+**You are the backstop.** After each expert returns, check whether a row
+appeared. If it did not, write it: you saw the invocation, and a run with no
+row is a run nobody can account for later. Do not write a second row for a
+run that already has one.
 
 ```markdown
 # Run log
 
-One row per expert run, written by grit-build. Read by grit-report.
+One row per expert run, written by the expert that did it. Read by grit-report.
 
 | When | Phase | Expert | Task | Files | Verified with | Asked | Filed | Outcome |
 |---|---|---|---|---|---|---|---|---|
-| 2026-10-26 14:02 | 2 | grit-core | model the Deal pipeline | 0 | n/a | 2 | 0 | done |
-| 2026-10-26 14:19 | 2 | grit-resource | generate Deal | 11 | go build, go test | 0 | 1 | done |
-| 2026-10-26 14:31 | 2 | grit-admin | pipeline board | 3 | pnpm build | 1 | 0 | done |
+| 2026-10-26 14:02 | 2 | grit-core | model the Deal pipeline | 0 | n/a | 2 | 0 | passed |
+| 2026-10-26 14:19 | 2 | grit-resource | generate Deal | 11 | go build, go test | 0 | 1 | passed |
+| 2026-10-26 14:31 | 2 | grit-admin | pipeline board | 3 | pnpm build | 1 | 0 | passed |
+| 2026-10-26 15:04 | 2 | grit-ui-dashboard | the board at 375 | 4 | none, pnpm offline | 0 | 0 | inconclusive |
 ```
 
 What each column means, because a column people fill in differently measures
@@ -229,10 +234,30 @@ nothing:
   whole log worthless.
 - **Asked** is how many questions the expert put to the user.
 - **Filed** is how many Grit issues it opened.
-- **Outcome** is `done`, `blocked`, or `handed back` when the work was not
-  that expert's and you had to route again. Record `handed back` honestly:
-  it is the number that tells you your own routing is wrong, and hiding it
-  only means you keep making the same mistake.
+- **Outcome** is one of five words, and `done` is not one of them, because
+  `done` collects two different things and the difference is the whole point
+  of keeping the log:
+
+  | Word | Means |
+  |---|---|
+  | `passed` | done, and verified |
+  | `failed` | attempted, and it did not work |
+  | `blocked` | a prerequisite stopped it. Not the expert's doing |
+  | `inconclusive` | done, and the verification could not be run |
+  | `handed back` | not this expert's work, so the routing was wrong |
+
+  `inconclusive` is the one that gets written as `passed` if you are not
+  careful. Code that was written and never built is not delivered, however
+  good the reason: say so in **Verified with** as well, `none, pnpm offline`
+  rather than a blank.
+
+  Record `handed back` honestly: it is the number that tells you your own
+  routing is wrong, and hiding it only means you keep making the same
+  mistake.
+
+  Only `passed` counts as delivered, and the rest never change the
+  denominator. A run blocked on a credential nobody has is not an expert
+  failing.
 
 One row per run, appended, never rewritten. If an expert runs twice in a phase
 that is two rows, and that is a signal worth being able to see.

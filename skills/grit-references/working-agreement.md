@@ -130,3 +130,27 @@ A thing is done when it has been run, not when it has been written.
 
 If a step failed, say it failed and show the output. If you skipped something,
 say which thing and why. Never report a partial job as finished.
+
+## 9. Log your own run
+
+When you finish, append one row to `.grit/run-log.md`, creating the file with
+the header from `grit-build`'s step 5b if it is not there.
+
+| When | Phase | Expert | Task | Files | Verified with | Asked | Filed | Outcome |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 09:40 | 3 | grit-data | index the deals list | 2 | go test ./internal/... | 0 | 0 | passed |
+
+Write it yourself rather than leaving it to the router, because most runs have
+no router: somebody invoked you directly, and a log that only exists when
+`grit-build` ran is a log of the orchestrated minority. You are also the only
+thing that knows what you actually ran.
+
+**Outcome** is one of `passed`, `failed`, `blocked`, `inconclusive` or
+`handed back`, defined in `grit-build`'s step 5b. Not `done`: that word hides
+the difference between verified and unverified, which is the one thing the log
+is for. If you could not run the check, the outcome is `inconclusive` and
+**Verified with** says why rather than being left blank.
+
+**Never write a command you did not run.** One hopeful entry makes the whole
+log worthless, and `grit-report` now reads the transcript beside it, so a claim
+with no command behind it is reported as exactly that.

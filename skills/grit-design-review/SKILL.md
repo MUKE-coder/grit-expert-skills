@@ -263,3 +263,16 @@ what every project gets. Fix the template, then regenerate and review again.
 - `grit-feedback` when the fault is in the framework's own templates.
 - `grit-critic` when the question is bigger than the page: whether the feature
   is actually finished.
+
+## Log your run
+
+When you are done, append one row to `.grit/run-log.md`, creating the file
+with the header if it is not there. Nobody writes it for you: most runs have
+no router, and this log is the only record of whether working this way pays
+for itself.
+
+The columns and the five outcome words (`passed`, `failed`, `blocked`,
+`inconclusive`, `handed back`) are in section 9 of
+`../grit-references/working-agreement.md`. Not `done`: that word hides the
+difference between verified and unverified, which is the one thing the log is
+for. Never write a command you did not run.

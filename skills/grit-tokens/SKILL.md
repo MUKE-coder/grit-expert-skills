@@ -105,6 +105,34 @@ Subagents are reported separately. Their work does not land in the main
 conversation's context, so a high subagent share with a low main share is
 delegation doing its job. High in both means the work was done twice.
 
+## What each expert run actually did
+
+The same pass also records one entry per skill invocation into a `runs` array
+in the state file: which expert, when, how many files it changed and which
+ones, which checks it ran, how many questions it asked, and what it spent.
+`grit-report` reads that array beside the project's hand-written
+`.grit/run-log.md`, and the comparison is the point. An expert that writes
+`verified` in the log and ran no command appears in the report as both.
+
+A check is a build, a test, a type check, a lint, `grit doctor`, a browser
+drive, a query: the script matches about twenty command shapes. Writing a file
+is not one.
+
+Two things this record cannot do, and both are printed with it rather than
+left to be assumed:
+
+- **A skill invocation has no end marker.** The run holds everything between
+  the invocation and the user's next message, so if the expert answered and the
+  user then asked for something unrelated, that work lands in the expert's
+  entry.
+- **A subagent gets no entry.** Its work is in its own transcript, so it is in
+  the cost totals and not in the per-run table. An entry opened for it would
+  hold whatever the parent did next, which is worse than no entry.
+
+`STATE_VERSION` is 3 since the runs array arrived. A state file written by an
+older version is reread from the start rather than migrated, which costs a few
+seconds once.
+
 ## The page
 
 `--html <path>` writes a self-contained HTML file: the four headline figures,

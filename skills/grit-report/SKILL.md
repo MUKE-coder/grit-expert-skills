@@ -1,10 +1,11 @@
 ---
 name: grit-report
 description: >-
-  Report on how the experts are actually performing on this project: route
-  accuracy, whether they verified, how much they asked, framework friction and
-  rework. Use for "how are the experts doing", "grit report", "was that
-  efficient", "which expert is wasting time", or at the end of a phase.
+  Report on how the experts are actually performing on this project: how the
+  runs ended, route accuracy, whether they verified, how much they asked,
+  framework friction and rework. Use for "how are the experts doing", "grit
+  report", "was that efficient", "which expert is wasting time", or at the end
+  of a phase.
 ---
 
 # grit-report
@@ -14,26 +15,78 @@ working is actually faster and more reliable than one person doing it, and the
 only honest answer comes from a record of what happened rather than from an
 impression of it.
 
-## What you read
+## Run it
 
-Four files, all in the project:
+```bash
+python3 .claude/skills/grit-report/scripts/run_report.py --project .
+```
+
+Do not compute the numbers by eye. A markdown table read by an agent is read
+charitably: `done, frontend build unverified` scans as a pass, and counting it
+as one is the exact failure this skill exists to catch. The script parses the
+log and prints the outcomes, the rates and the cross-check.
+
+| What you want | How |
+|---|---|
+| This project | `run_report.py --project .` |
+| Every project under a folder | `run_report.py --portfolio /d/PROJECTS` |
+| A different token state file | `--state <path>` |
+
+## What it reads
+
+Two halves, and the distinction between them is the point.
+
+**Self-reported**, written by the experts as they go:
 
 | File | Written by | Holds |
 |---|---|---|
-| `.grit/run-log.md` | `grit-build`, after every expert | One row per expert run |
+| `.grit/run-log.md` | every expert, at the end of its run | One row per expert run |
 | `.grit/feedback.md` | `grit-feedback` | Grit issues filed, and their status |
 | `.grit/project-profile.md` | `grit-build` | The answers, and the open questions |
 | `phases.md` | whoever ticks it | Throughput |
 
-If `.grit/run-log.md` does not exist, say so and stop: there is nothing to
-report on, and inventing an assessment from the git log would be a guess
-dressed as a measurement. Tell the user the router writes it from the next run
-onward.
+**Observed**, read from Claude Code's own transcripts by `grit-tokens`:
+which files each run actually touched, which checks it actually ran, how many
+questions it actually asked, and what it cost. That half cannot be talked up.
+An expert that writes `verified` in the log and ran no command appears in the
+report as both.
 
-## The six numbers
+If `.grit/run-log.md` does not exist, the script still reports the observed
+half and says the log is missing. Do not invent the self-reported half from the
+git log: that is a guess dressed as a measurement.
 
-Compute these from the log. Each one answers a question somebody would
-actually act on.
+## How a run ended: the five outcomes
+
+Three outcomes are not enough, because `done` collects two different things and
+the difference is the whole finding.
+
+| Outcome | Means |
+|---|---|
+| `passed` | done, and verified |
+| `failed` | attempted, and it did not work |
+| `blocked` | a prerequisite stopped it. Not the expert's doing |
+| `inconclusive` | done, and the verification could not be run |
+| `handed back` | not this expert's work, so the routing was wrong |
+
+Plus `unknown`, for a row that did not parse, which is never quietly counted as
+any of the others.
+
+**Only `passed` counts as delivered.** The others never change the
+denominator: a run blocked on a credential nobody has is not an expert failing,
+and folding it into a success rate makes the rate meaningless in both
+directions. Report delivered as `passed / total` and then say what the rest
+were.
+
+The one that matters is `inconclusive`. An expert that wrote the code, could
+not run the build, and reported `done` has done something materially different
+from one that ran it. The script demotes a `done` to `inconclusive` when the
+row carries `unverified`, `could not verify`, `not verified`, `verification
+blocked`, `build blocked` or `blocked by a dns`. If you are writing a row,
+write which one it was rather than leaving it to that match.
+
+## The numbers
+
+Each one answers a question somebody would actually act on.
 
 ### 1. Route accuracy
 
@@ -49,14 +102,24 @@ in `grit-build`'s routing table, not a smarter router.
 
 ### 2. Verification rate
 
-`runs with a verification command recorded / runs that changed code`
+`runs that ran a check / runs that changed a file`
 
-This is the most important number in the report. Every expert has a "before
-you say it works" list, and the failure mode of an agent is to report a thing
-done on the strength of having written it. Anything below 100 percent is a
-finding, and name the expert.
+This is the most important number in the report, and it is the one read from
+the transcripts rather than from the log. Every expert has a "before you say it
+works" list, and the failure mode of an agent is to report a thing done on the
+strength of having written it. Anything below 100 percent is a finding, and
+name the expert.
 
-### 3. Question load, and repeat questions
+A check is a build, a test, a type check, a lint, `grit doctor`, a browser
+drive, a query. Writing a file is not one.
+
+### 3. Claimed against observed
+
+The two halves compared. A run that says `verified` in the log and ran no
+command in the transcript, or says `blocked` and touched eleven files, is worth
+more attention than any aggregate on this page. One row is enough to act on.
+
+### 4. Question load, and repeat questions
 
 `questions asked / run`, and separately the count of questions asked about
 something the profile already answers.
@@ -69,7 +132,7 @@ thing every session.
 Falling to zero is also worth noticing. An expert that stops asking has
 started guessing.
 
-### 4. Framework friction
+### 5. Framework friction
 
 `issues filed / phase`, and how many are still open.
 
@@ -81,7 +144,7 @@ telling the framework author about as a pattern rather than as four tickets.
 Also check: are any closed upstream and not yet verified here? That is work
 sitting on the table, and `grit-feedback --check` does it.
 
-### 5. Rework
+### 6. Rework
 
 Files touched by three or more experts inside one phase.
 
@@ -93,13 +156,27 @@ means a decision was made without the information to make it.
 Trace one back to where the information was available, because that is almost
 always a step the router ran out of order.
 
-### 6. Throughput and cost
+### 7. Throughput and cost
 
-Tasks ticked in `phases.md` per session, against what the session cost.
+Tasks ticked in `phases.md` per session, against what the session cost. The
+cost comes from the same transcripts, at list price, so it is an estimate of
+the mix rather than an invoice. `/usage` is the authority; say which you are
+quoting.
 
-You cannot read the token cost from inside the project: Claude Code holds it.
-Ask the user for `/usage` and `/context`, and say so rather than estimating.
-`/insights` produces a friction report that is worth reading next to this one.
+## What the observed figures cannot claim
+
+Say this in the report rather than leaving the reader to assume otherwise. A
+skill invocation has no end marker in a transcript, so a run's observed files
+and checks are everything that happened between that invocation and the user's
+next message. If the expert answered and the user then asked for something
+unrelated, that work lands in the expert's record. The script prints how many
+records are attributed this way.
+
+A subagent gets no record at all. Its work is in its own transcript, so it is
+in the cost figures and not in the per-run table.
+
+Neither of these makes the numbers useless. Both make a single surprising row
+something to go and read rather than something to quote.
 
 ## The report
 
@@ -109,8 +186,10 @@ table of everything.
 ```
 Phase 2, 9 expert runs across 3 sessions.
 
+Delivered           7/9 passed. 1 inconclusive, 1 blocked
 Route accuracy      9/9 placed correctly
-Verification        7/9 ran a build or test. grit-admin twice did not
+Verification        7/9 that changed a file ran a check. grit-admin twice did not
+Claimed vs observed 1 run says verified and ran no command
 Questions           1.1 per run, 2 repeats (both about currency)
 Friction            4 issues filed, 3 open, all four in the generator
 Rework              resources/deals.ts touched by 4 experts, expected
@@ -130,6 +209,9 @@ four tickets.
 **Do not turn it into a score.** A single number invites gaming, and the
 behaviour that games it (never asking, never filing) is exactly the behaviour
 that makes the experts worse. Each number is a question to look into.
+
+**Do not fold cost and delivery into one figure.** They are two facts and a
+ratio of them answers neither.
 
 **Do not use it to compare experts against each other.** `grit-reviewer` runs
 on every phase and `grit-desktop` runs twice a project; counting their runs

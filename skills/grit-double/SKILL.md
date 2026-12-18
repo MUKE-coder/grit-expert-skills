@@ -112,3 +112,16 @@ After any change to a Go struct, `grit sync`.
   role. The interesting bug in a double project is always a role seeing
   something it should not.
 - `grit doctor`
+
+## Log your run
+
+When you are done, append one row to `.grit/run-log.md`, creating the file
+with the header if it is not there. Nobody writes it for you: most runs have
+no router, and this log is the only record of whether working this way pays
+for itself.
+
+The columns and the five outcome words (`passed`, `failed`, `blocked`,
+`inconclusive`, `handed back`) are in section 9 of
+`../grit-references/working-agreement.md`. Not `done`: that word hides the
+difference between verified and unverified, which is the one thing the log is
+for. Never write a command you did not run.

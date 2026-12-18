@@ -162,7 +162,7 @@ def add(into: dict, u: dict) -> None:
 # Bumped when the shape of the state file changes. A file written by an older
 # version is not migrated: it is reread from the transcripts, which is cheap and
 # cannot produce a half-converted record.
-STATE_VERSION = 2
+STATE_VERSION = 3
 
 
 def new_state() -> dict:
@@ -180,6 +180,16 @@ def new_state() -> dict:
         # skill is the expert that was running at the time. Read by grit-spend.
         "by_task": {},          # id -> {label, started, ended, session, cost, tools, ...}
         "by_skill": {},         # skill name -> bucket + cost
+        # One record per expert run, with what that run actually did: the files
+        # it changed, the checks it ran, and the questions it asked. Read by
+        # grit-report, which used to take all three from a table the router
+        # wrote by hand.
+        #
+        # Observed rather than reported, which is the whole point. An expert
+        # saying it ran the tests and an expert having run them are different
+        # facts, and only one of them is in the transcript. See the comment on
+        # CHECKS below for what counts as a check.
+        "runs": [],             # [{skill, started, ended, session, agent, ...}]
         "task_seq": 0,
         "first_seen": None,
         "last_seen": None,
@@ -213,6 +223,115 @@ def skill_bucket(state: dict, name: str) -> dict:
     if name not in d:
         d[name] = dict(EMPTY, cost=0.0, runs=0)
     return d[name]
+
+
+# What counts as having verified something, matched against the command a Bash
+# call actually ran.
+#
+# The list is deliberately short and specific. A looser rule ("the command
+# mentions test") would count `grep test` and `ls tests/`, and a verification
+# rate that counts a grep is worse than no verification rate, because it reads
+# as evidence. Each entry is a command that fails when the code is wrong.
+#
+# `grit doctor` is in because it reads a generated project and reports what is
+# broken in it. `gofmt -l` is in because an unformatted file fails CI here.
+# `agent-browser` and `playwright` are in because a UI change is verified by
+# looking at it, and that is the only way the transcript can show that.
+CHECKS = (
+    ("go build", "go build"),
+    ("go test", "go test"),
+    ("go vet", "go vet"),
+    ("gofmt", "gofmt"),
+    ("golangci-lint", "golangci-lint"),
+    ("grit doctor", "grit doctor"),
+    ("grit test", "grit test"),
+    ("grit migrate", "grit migrate"),
+    ("grit routes", "grit routes"),
+    ("grit sync", "grit sync"),
+    ("pnpm build", "pnpm build"),
+    ("pnpm test", "pnpm test"),
+    ("turbo build", "turbo build"),
+    ("next build", "next build"),
+    ("tsc", "tsc"),
+    ("vitest", "vitest"),
+    ("playwright", "playwright"),
+    ("agent-browser", "agent-browser"),
+    ("psql", "psql"),
+    ("curl", "curl"),
+)
+
+
+def checks_in(command: str) -> list:
+    """The checks one shell command ran, by their canonical name.
+
+    A compound command counts every check in it, because `go build ./... &&
+    go test ./...` really did run both. It does not try to tell a command that
+    passed from one that failed: the transcript records the call, and a failing
+    check that was then fixed is still a run check. Whether it passed is the
+    expert's own report, which is what .grit/run-log.md is for.
+    """
+    text = (command or "").lower()
+    found = []
+    for needle, name in CHECKS:
+        if needle in text and name not in found:
+            found.append(name)
+    return found
+
+
+# Tool calls that change a file. NotebookEdit is included because a project
+# can hold one; MultiEdit is not a tool here but is matched in case it returns.
+EDIT_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
+
+
+def run_record(state: dict, skill: str, stamp: str, session, agent: str,
+               attribution: str) -> dict:
+    """Start a new run record for an expert that has just been invoked.
+
+    `attribution` is how much the record can claim. Only one value is written
+    today, and reading it is not optional:
+
+    - `until-next-request`: a skill, whose instructions are loaded into the
+      agent that is already running. There is no end boundary. The record
+      therefore holds everything done from the invocation until the next
+      request, which for a router driving experts in sequence is the expert's
+      work, and for a session where somebody invoked one skill and then kept
+      going is not.
+
+    A subagent gets no record at all; see the Agent branch in scan() for why.
+
+    Measured rather than assumed: on the session that added this, the
+    `accessibility` skill was credited with 37 edits across 34 files, nearly
+    all of them done after it had answered. Reporting that as one expert's
+    output would be a number that reads as evidence and is not one.
+    """
+    rec = {
+        "skill": skill,
+        "started": stamp or None,
+        "ended": stamp or None,
+        "session": session,
+        "agent": agent,
+        "attribution": attribution,
+        "edits": 0,
+        "files": [],
+        "checks": [],
+        "asked": 0,
+        "cost": 0.0,
+    }
+    state.setdefault("runs", []).append(rec)
+    return rec
+
+
+def current_run(state: dict, where: dict):
+    """The run record the open expert is writing into, or None.
+
+    Keyed by position rather than by name, because an expert can run twice in
+    one session and the two runs are two rows. `where` holds the index.
+    """
+    i = where.get("run")
+    runs = state.setdefault("runs", [])
+    if i is None or i < 0 or i >= len(runs):
+        return None
+    return runs[i]
 
 
 # Wrappers the transcript puts around text that is not the person talking.
@@ -335,7 +454,8 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
     """
     pending = {}  # tool_use_id -> tool name, within this file
     if where is None:
-        where = {"task": None, "skill": None}
+        where = {"task": None, "skill": None, "run": None}
+    where.setdefault("run", None)
     # The offset is counted here rather than read back with tell(). Iterating a
     # file reads ahead into a buffer, so tell() sits somewhere past the line in
     # hand, and an offset taken from it skips whatever the buffer had already
@@ -363,6 +483,12 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
             if d.get("type") == "assistant":
                 u = msg.get("usage") or {}
                 model = msg.get("model") or "unknown"
+                # Zero until the usage block says otherwise. A turn can carry
+                # tool calls and no usage, and the run record below shares this
+                # turn's spend across its calls: without the default that is a
+                # NameError on the first such turn, which on a long transcript
+                # is a reader that stops counting half way.
+                spent = 0.0
                 if u:
                     add(state["totals"], u)
                     add(bucket(state["by_model"], model), u)
@@ -405,6 +531,7 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
                              if isinstance(b, dict) and b.get("type") == "tool_use"]
                     share = (u.get("output_tokens", 0) or 0) // max(len(calls), 1)
                     task = state["by_task"].get(where["task"] or "")
+                    run = current_run(state, where)
                     for b in calls:
                         name = b.get("name") or "unknown"
                         pending[b.get("id")] = name
@@ -413,6 +540,31 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
                         t["output_tokens"] += share
                         if task is not None:
                             task["tools"][name] = task["tools"].get(name, 0) + 1
+
+                        # What this expert run did, for grit-report. Attributed
+                        # to the run that was open BEFORE this turn, because a
+                        # turn that invokes the next expert is not that
+                        # expert's work: the skill switch below runs after.
+                        if run is None:
+                            continue
+                        args = b.get("input") or {}
+                        run["ended"] = stamp or run["ended"]
+                        run["cost"] += spent / max(len(calls), 1)
+                        if name in EDIT_TOOLS:
+                            run["edits"] += 1
+                            path = args.get("file_path") or args.get("notebook_path")
+                            if path and path not in run["files"]:
+                                run["files"].append(str(path))
+                        elif name == "Bash":
+                            for check in checks_in(args.get("command") or ""):
+                                if check not in run["checks"]:
+                                    run["checks"].append(check)
+                        elif name == "AskUserQuestion":
+                            # One call can carry up to four questions, and the
+                            # question load is about how often the person is
+                            # interrupted, so count the questions.
+                            qs = args.get("questions")
+                            run["asked"] += len(qs) if isinstance(qs, list) else 1
 
                     # Which expert is running, read from the invocation itself
                     # rather than from .grit/run-log.md. The log is written by
@@ -425,13 +577,33 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
                     for b in calls:
                         name = b.get("name") or ""
                         args = b.get("input") or {}
+                        side = "subagent" if (is_subagent or d.get("isSidechain")) else "main"
                         if name == "Skill" and args.get("skill"):
                             where["skill"] = str(args["skill"])
                             skill_bucket(state, where["skill"])["runs"] += 1
+                            run_record(state, where["skill"], stamp,
+                                       d.get("sessionId"), side,
+                                       "until-next-request")
+                            where["run"] = len(state["runs"]) - 1
                         elif name in ("Agent", "Task"):
                             sub_name = args.get("subagent_type") or "general-purpose"
                             where["skill"] = f"agent:{sub_name}"
                             skill_bucket(state, where["skill"])["runs"] += 1
+                            # Deliberately no run record. A subagent works in
+                            # its own transcript under subagents/, which is
+                            # scanned separately, so a record opened here would
+                            # hold none of its work: what it would hold is
+                            # whatever this agent does next, which after a
+                            # BACKGROUND agent is the parent carrying on with
+                            # its own task. Crediting that to the subagent is
+                            # worse than not recording it.
+                            #
+                            # The subagent's own transcript has no Skill call
+                            # in it, so its work lands under "(no skill)" and
+                            # is in the cost figures without being in the run
+                            # table. grit-report says so rather than implying
+                            # the table is every run.
+                            where["run"] = None
 
             elif d.get("type") == "user":
                 content = msg.get("content")
@@ -450,8 +622,10 @@ def scan(path: str, start: int, state: dict, is_subagent: bool = False,
                         t["session"] = d.get("sessionId")
                         t["agent"] = "subagent" if (is_subagent or d.get("isSidechain")) else "main"
                         where["task"] = key
-                        # A new request is not under the last request's expert.
+                        # A new request is not under the last request's expert,
+                        # and the run that expert was writing is finished.
                         where["skill"] = None
+                        where["run"] = None
 
                 # Tool results arrive as user messages. Their size is what the
                 # tool put into the context, which is the number that answers
